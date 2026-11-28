@@ -1,7 +1,3 @@
-"""
-Main execution script for Artha Financial Research Agent.
-"""
-
 import sys
 from app.agent import FinancialResearchAgent
 

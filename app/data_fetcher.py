@@ -3,7 +3,7 @@ Data collection & financial ratio computation module.
 Fetches live balance sheet, income statement, and valuation data using yfinance.
 """
 
-from typing import Dict, Any, Optional
+from typing import Dict, Any
 import yfinance as yf
 
 
@@ -29,7 +29,7 @@ def fetch_company_financials(ticker_symbol: str) -> Dict[str, Any]:
         "profit_margin": info.get("profitMargins"),
         "revenue_growth": info.get("revenueGrowth"),
         "free_cashflow": info.get("freeCashflow"),
-        "summary": info.get("longBusinessSummary", "")
+        "summary": info.get("longBusinessSummary", ""),
     }
 
 
@@ -59,10 +59,14 @@ def calculate_health_score(metrics: Dict[str, Any]) -> Dict[str, Any]:
     if curr_ratio is not None:
         if 1.2 <= curr_ratio <= 2.5:
             score += 15
-            reasons.append("Healthy liquidity ratio (Current Ratio between 1.2 and 2.5).")
+            reasons.append(
+                "Healthy liquidity ratio (Current Ratio between 1.2 and 2.5)."
+            )
         elif curr_ratio < 1.0:
             score -= 15
-            reasons.append("Low liquidity (Current Ratio < 1.0); potential short-term liquidity risk.")
+            reasons.append(
+                "Low liquidity (Current Ratio < 1.0); potential short-term liquidity risk."
+            )
 
     # 3. Solvency: Debt-to-Equity
     debt_equity = metrics.get("debt_to_equity")
@@ -84,6 +88,10 @@ def calculate_health_score(metrics: Dict[str, Any]) -> Dict[str, Any]:
     final_score = max(0, min(100, score))
     return {
         "score": final_score,
-        "rating": "Strong" if final_score >= 70 else "Moderate" if final_score >= 45 else "High Risk",
-        "rationale": reasons
+        "rating": "Strong"
+        if final_score >= 70
+        else "Moderate"
+        if final_score >= 45
+        else "High Risk",
+        "rationale": reasons,
     }

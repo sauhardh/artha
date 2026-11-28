@@ -27,16 +27,26 @@ class FinancialResearchAgent:
         cons: List[str] = []
 
         if financials.get("revenue_growth") and financials["revenue_growth"] > 0.10:
-            pros.append(f"Strong double-digit revenue growth ({financials['revenue_growth']*100:.1f}% YoY).")
+            pros.append(
+                f"Strong double-digit revenue growth ({financials['revenue_growth'] * 100:.1f}% YoY)."
+            )
         if financials.get("profit_margin") and financials["profit_margin"] > 0.15:
-            pros.append(f"High net profit margin ({financials['profit_margin']*100:.1f}%).")
+            pros.append(
+                f"High net profit margin ({financials['profit_margin'] * 100:.1f}%)."
+            )
         if financials.get("free_cashflow") and financials["free_cashflow"] > 0:
-            pros.append(f"Positive free cash flow generation (${financials['free_cashflow']:,}).")
+            pros.append(
+                f"Positive free cash flow generation (${financials['free_cashflow']:,})."
+            )
 
         if financials.get("pe_ratio") and financials["pe_ratio"] > 40:
-            cons.append(f"Premium valuation with P/E ratio at {financials['pe_ratio']:.1f}x.")
+            cons.append(
+                f"Premium valuation with P/E ratio at {financials['pe_ratio']:.1f}x."
+            )
         if financials.get("debt_to_equity") and financials["debt_to_equity"] > 100:
-            cons.append(f"Elevated debt-to-equity ratio of {financials['debt_to_equity']:.1f}%.")
+            cons.append(
+                f"Elevated debt-to-equity ratio of {financials['debt_to_equity']:.1f}%."
+            )
         if financials.get("current_ratio") and financials["current_ratio"] < 1.0:
             cons.append("Working capital vulnerability with Current Ratio below 1.0.")
 
@@ -47,25 +57,35 @@ class FinancialResearchAgent:
             "health": health,
             "pros": pros,
             "cons": cons,
-            "memo": memo
+            "memo": memo,
         }
 
-    def _generate_memo(self, fin: Dict[str, Any], health: Dict[str, Any], pros: List[str], cons: List[str]) -> str:
+    def _generate_memo(
+        self,
+        fin: Dict[str, Any],
+        health: Dict[str, Any],
+        pros: List[str],
+        cons: List[str],
+    ) -> str:
         """
         Generates a 1-page markdown investment memo.
         """
-        pe_str = f"{fin['pe_ratio']:.1f}" if fin.get('pe_ratio') else "N/A"
-        fwd_pe_str = f"{fin['forward_pe']:.1f}" if fin.get('forward_pe') else "N/A"
-        op_margin_str = f"{fin['operating_margin']*100:.1f}%" if fin.get('operating_margin') else "N/A"
-        de_str = f"{fin['debt_to_equity']:.1f}%" if fin.get('debt_to_equity') else "N/A"
-        cr_str = f"{fin['current_ratio']:.2f}" if fin.get('current_ratio') else "N/A"
+        pe_str = f"{fin['pe_ratio']:.1f}" if fin.get("pe_ratio") else "N/A"
+        fwd_pe_str = f"{fin['forward_pe']:.1f}" if fin.get("forward_pe") else "N/A"
+        op_margin_str = (
+            f"{fin['operating_margin'] * 100:.1f}%"
+            if fin.get("operating_margin")
+            else "N/A"
+        )
+        de_str = f"{fin['debt_to_equity']:.1f}%" if fin.get("debt_to_equity") else "N/A"
+        cr_str = f"{fin['current_ratio']:.2f}" if fin.get("current_ratio") else "N/A"
 
-        memo = f"""# Executive Investment Memo: {fin['name']} ({fin['ticker']})
-**Sector:** {fin['sector']} | **Industry:** {fin['industry']}
+        memo = f"""# Executive Investment Memo: {fin["name"]} ({fin["ticker"]})
+**Sector:** {fin["sector"]} | **Industry:** {fin["industry"]}
 
 ---
 
-### 1. Financial Health Score: {health['score']}/100 ({health['rating']})
+### 1. Financial Health Score: {health["score"]}/100 ({health["rating"]})
 **Key Factors:**
 """
         for r in health["rationale"]:
