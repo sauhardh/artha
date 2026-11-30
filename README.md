@@ -1,12 +1,10 @@
-# Artha-NEPSE (अर्थ) 📈
+# Artha-NEPSE (अर्थ)
 
 ### Autonomous Real-Time Equity & Financial Research Agent for NEPSE
 
 **Artha (अर्थ)** is an autonomous, hybrid quantitative + LLM-powered equity research agent specializing in Nepal's capital markets (**NEPSE**), covering **Commercial Banking (Finance)**, **Insurance (Life & Non-Life)**, and listed equities.
 
 The agent pairs **deterministic valuation formulas** (Benjamin Graham Fair Value, NRB risk-free rate spread, and 0–100 fundamental health scoring) with an **autonomous LLM synthesis layer** (Groq cloud models with local Ollama fallback) to deliver institutional-grade equity analysis memos and conclusive investment verdicts.
-
-Built for the **Cognify System Pvt. Ltd.** Finance / Insurance assessment.
 
 ---
 
