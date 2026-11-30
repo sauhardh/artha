@@ -1,89 +1,148 @@
-# Artha-NEPSE (अर्थ) 📈
+# Artha-NEPSE (अर्थ)
+
 ### Autonomous Real-Time Equity & Financial Research Agent for NEPSE
 
-An automated, real-time equity research agent specializing in Nepal's capital markets (**NEPSE**), covering **Commercial Banking (Finance)** and **Life / Non-Life Insurance**.
+**Artha (अर्थ)** is an autonomous, hybrid quantitative + LLM-powered equity research agent specializing in Nepal's capital markets (**NEPSE**), covering **Commercial Banking (Finance)**, **Insurance (Life & Non-Life)**, and listed equities.
 
-Built for the **Cognify System Pvt. Ltd.** Finance / Insurance internship assessment.
+The agent pairs **deterministic valuation formulas** (Benjamin Graham Fair Value, NRB risk-free rate spread, and 0–100 fundamental health scoring) with an **autonomous LLM synthesis layer** (Groq cloud models with local Ollama fallback) to deliver institutional-grade equity analysis memos and conclusive investment verdicts.
 
 ---
 
 ## 🎯 The Problem
-Retail investors and equity research analysts in Nepal face major bottlenecks:
-1. **Scattered Public Information:** Tracking live market price quotations, earnings per share (EPS), price-to-book ratios (PBV), and dividend distributions across banking and insurance sectors requires manually scanning dozens of web pages.
-2. **Lack of Intrinsic Valuation Discipline:** Retail market participants often trade purely on price speculation rather than fundamental intrinsic valuation (e.g., Benjamin Graham's Fair Value and Earnings Yield compared to risk-free treasury rates in Nepal).
 
-**Artha** solves this by autonomously querying live public market feeds, performing quantitative balance sheet and valuation audits, and generating institutional-grade investment research memos on the fly.
+Retail investors and equity research analysts in Nepal face two critical challenges:
+
+1. **Scattered Public Information:** Tracking live stock quotations, annualized earnings per share (EPS), price-to-book ratios (PBV), and dividend track records across banking and insurance sectors requires manually scanning fragmented disclosures.
+2. **Lack of Intrinsic Valuation Discipline:** Retail market participants often trade purely on momentum rather than fundamental intrinsic valuation (e.g., Benjamin Graham's Intrinsic Value and Earnings Yield compared to Nepal Rastra Bank treasury benchmarks).
+
+**Artha** solves this by autonomously querying live public market feeds, performing mathematical valuation audits, and using an LLM analyst to synthesize clear, actionable investment verdicts (**BUY**, **ACCUMULATE**, **HOLD**, **REDUCE**, or **AVOID**).
 
 ---
 
-## 📊 Data Engineering: 100% Live Real-Time Web Extraction (Zero Kaggle / Zero Saved Files)
-In strict compliance with the assignment instructions:
-- **No Kaggle or ready-made CSV datasets are used.**
-- **No static or pre-saved datasets:** Every query triggers an actual live HTTP GET request directly to public Nepal market data portals (`merolagani.com`) via `NepseLiveScraper`.
-- **Live HTML Parsing:** Extracts real-time stock quotations, annualized EPS, P/E multiples, Net Worth / Book Value, Market Capitalization, 52-week High/Low, and latest corporate dividend/bonus actions.
-- **Computed On-The-Fly Metrics:**
+## 📊 Data Engineering: 100% Live Real-Time Web Extraction
+
+In strict compliance with realistic financial research requirements:
+
+- **No Kaggle or pre-saved CSV datasets:** Every query triggers an on-the-fly live HTTP request directly to public Nepal market data portals (`merolagani.com`) via `NepseScraper`.
+- **Live HTML Parsing:** Extracts real-time stock quotations, annualized EPS, P/E multiples, Net Worth / Book Value, Market Capitalization, 52-week High/Low, and corporate dividend/bonus announcements.
+- **Computed Quantitative Metrics:**
   - **Earnings Yield (%):** Evaluates earnings power relative to Nepal Rastra Bank (NRB) treasury bill and fixed deposit benchmarks (6.50%).
   - **Benjamin Graham Intrinsic Value:** $\sqrt{22.5 \times \text{EPS} \times \text{Book Value}}$.
   - **Margin of Safety (%):** Measures the discount or premium of the current market price relative to intrinsic fair value.
+  - **Health Scoring Engine (0–100):** Weighted audit across Earnings Yield (30 pts), P/E Multiple (25 pts), Asset Backing (25 pts), and Shareholder Distributions (20 pts).
 
 ---
 
-## 🤖 The AI Agent Architecture
-The `NepseResearchAgent` operates as a multi-tool autonomous analyst:
-1. **Live Scraping Tool (`NepseLiveScraper`):** Connects to live public market feeds and parses DOM tables.
-2. **Fundamental Valuation & Health Scoring Engine (`evaluate_nepse_fundamentals`):** Computes an explainable 0–100 health score across:
-   - Earnings Power & Yield (30 pts)
-   - Valuation Multiple P/E (25 pts)
-   - Balance Sheet Backing & PBV (25 pts)
-   - Shareholder Return Track Record (20 pts)
-3. **Peer Benchmark Tool:** Compares competing companies in Banking (e.g., `NABIL` vs `NICA`) or Insurance (e.g., `SICL` vs `NLIC`) head-to-head.
-4. **Memo Synthesizer:** Compiles a structured 1-page investment memo with bull and bear cases.
+## 🤖 Hybrid Architecture: Deterministic Numbers + LLM Verdict
+
+```
+                     ┌───────────────────────┐
+                     │ Live NEPSE Scraper    │
+                     │ (merolagani.com)      │
+                     └──────────┬────────────┘
+                                │
+                                ▼
+                     ┌───────────────────────┐
+                     │ Valuation & Health    │
+                     │ Engine (0-100 Score)  │
+                     └──────────┬────────────┘
+                                │
+                                ▼
+                     ┌───────────────────────┐
+                     │      LLM Analyst      │
+                     │  (Prompt Synthesis)   │
+                     └──────────┬────────────┘
+                                │
+               ┌────────────────┴────────────────┐
+               ▼                                 ▼
+    ┌──────────────────────┐          ┌──────────────────────┐
+    │   Groq Cloud (Fast)  │          │  Ollama Local Model  │
+    │   (Primary Provider) │          │  (Offline Fallback)  │
+    └──────────────────────┘          └──────────────────────┘
+               │                                 │
+               └────────────────┬────────────────┘
+                                │ (Automatic Retry & Fallback)
+                                ▼
+                     ┌───────────────────────┐
+                     │  Final Output Memo &  │
+                     │   Investment Verdict  │
+                     └───────────────────────┘
+```
+
+1. **Deterministic Layer:** No LLM hallucination on financial numbers. Ratios, Graham intrinsic values, and scores are strictly calculated via Python.
+2. **LLM Verdict Layer:** Passes all verified indicators to an LLM to generate an analyst-grade final investment thesis.
+3. **Groq Primary + Ollama Fallback:** Prefers ultra-fast cloud inference on Groq, and automatically falls back to local Ollama if offline or unconfigured.
+4. **Resilience & Retry:** Built-in retry mechanism with backoff handles transient network or rate-limit errors.
 
 ---
 
-## 🚀 Quickstart & Execution
+## ⚙️ Environment Configuration
 
-### 1. Environment Setup
-Install dependencies and sync the virtual environment using [uv](https://docs.astral.sh/uv/):
+Copy the example environment file and configure your keys:
+
 ```bash
-git clone https://github.com/your-username/artha.git
+cp .env.example .env
+```
+
+### `.env.example`
+
+```env
+# Groq API Configuration (Preferred - Fast Cloud Inference)
+# Obtain your free API key at: https://console.groq.com
+GROQ_API_KEY=your_groq_api_key_here
+ARTHA_GROQ_MODEL=qwen/qwen3.8-27b
+
+# Ollama Configuration (Fallback - Local Inference)
+# Requires Ollama running: ollama serve
+ARTHA_OLLAMA_MODEL=qwen2.5:7b
+OLLAMA_HOST=http://localhost:11434
+
+# Execution Retries
+ARTHA_MAX_RETRIES=3
+```
+
+> **Note:** If `GROQ_API_KEY` is omitted, Artha automatically uses your local Ollama setup. If both are unavailable, Artha still outputs complete quantitative reports with a notice.
+
+---
+
+## 🚀 How to Run
+
+### 1. Prerequisites & Installation
+
+Ensure you have [uv](https://docs.astral.sh/uv/) installed (or Python $\ge$ 3.11):
+
+```bash
+git clone <Link>
 cd artha
 uv sync
 ```
 
-### 2. Run the Agent (Live Analysis)
-Analyze any NEPSE listed company across Banking, Insurance, or Hydropower:
-```bash
-# Commercial Banks (Finance)
-uv run main.py NABIL
-uv run main.py EBL
+### 2. Web Dashboard (Streamlit)
 
-# Insurance (Life & Non-Life)
-uv run main.py SICL
-uv run main.py NLIC
+Launch the interactive graphical research dashboard:
+
+```bash
+uv run streamlit run dashboard.py
 ```
 
-### 3. Run Live Peer Comparisons
-Compare two competing companies side-by-side in real-time:
-```bash
-# Banking Rivalry
-uv run main.py --compare NABIL NICA
+Open your browser at `http://localhost:8501`. Features include:
 
-# Insurance Rivalry
-uv run main.py --compare SICL NLIC
-```
-
----
+- **Single Company Deep Dive:** Interactive health scores, metrics table, Graham valuation, strengths/risks, and the AI Analyst Verdict.
+- **Peer Comparison:** Side-by-side benchmark with a head-to-head comparative LLM verdict selecting the superior investment.
 
 ## 📁 Project Structure
+
 ```text
 artha/
 ├── app/
 │   ├── __init__.py
-│   ├── data_fetcher.py        # 100% Live real-time HTTP scraper & Pydantic schema
-│   ├── valuation_engine.py    # Graham fair value, Earnings Yield & 0-100 scoring
-│   └── agent.py               # Research agent & memo synthesis engine
-├── main.py                    # Interactive CLI with peer comparison
-├── pyproject.toml             # uv configuration & dependencies
-└── README.md                  # Detailed documentation & data methodology
+│   ├── collector.py           # 100% Live real-time scraper & Pydantic models (CompanyMetrics)
+│   ├── valuation_engine.py    # Graham fair value, Earnings Yield & 0-100 scoring engine
+│   ├── llm_analyst.py         # LLM synthesizer (Groq first, Ollama fallback, retry logic)
+│   └── agent.py               # ResearchAgent coordinator unifying scraper, scoring, & LLM
+├── dashboard.py               # Streamlit interactive equity research dashboard
+├── main.py                    # Terminal CLI for single and peer comparisons
+├── .env.example               # Template configuration for Groq and Ollama
+├── pyproject.toml             # uv dependencies and environment specification
+└── README.md                  # System architecture, methodology, and documentation
 ```
