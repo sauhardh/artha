@@ -9,7 +9,7 @@ No static files, no saved datasets — every query is a live HTTP request.
 import math
 import re
 from datetime import datetime, timezone
-from typing import Any, Dict, Optional
+from typing import Dict, Optional
 
 import requests
 from bs4 import BeautifulSoup

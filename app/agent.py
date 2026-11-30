@@ -8,28 +8,36 @@ structured report generation into a single analysis pipeline.
 from typing import Any, Dict, Optional
 
 from app.collector import CompanyMetrics, NepseScraper
+from app.llm_analyst import LLMAnalyst
 from app.valuation_engine import ScoringResult, evaluate
 
 
 class ResearchAgent:
     """
     Fetches live NEPSE fundamentals, scores them, and returns a
-    structured investment report.
+    structured investment report with an optional LLM verdict.
     """
 
-    def __init__(self, scraper: Optional[NepseScraper] = None):
+    def __init__(
+        self,
+        scraper: Optional[NepseScraper] = None,
+        llm: Optional[LLMAnalyst] = None,
+    ):
         self.scraper = scraper or NepseScraper()
+        self.llm = llm or LLMAnalyst()
 
     def analyze(self, ticker: str) -> Dict[str, Any]:
         """Run the full analysis pipeline for a given NEPSE ticker."""
         metrics = self.scraper.fetch(ticker)
         result = evaluate(metrics)
         report = _build_report(metrics, result)
+        llm_verdict = self.llm.verdict(metrics, result)
 
         return {
             "metrics": metrics.model_dump(),
             "evaluation": result,
             "report_markdown": report,
+            "llm_verdict": llm_verdict,
         }
 
 
